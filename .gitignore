@@ -1,0 +1,9 @@
+server/
+backups/
+jdk/
+.DS_Store
+diag-reports.txt
+*.jar.log
+.claude/settings.local.json
+mod/build/
+mod/.gradle/

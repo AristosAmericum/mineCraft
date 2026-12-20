@@ -1,0 +1,76 @@
+// Wishing Well — the in-game terminal block. Today the jar contains only the block
+// and its registration. The GUI and network payloads are meant to land here later,
+// while policy, prompts and command execution are meant to live in a daemon on the
+// mini — neither exists yet. That split is the plan because tuning behaviour in the
+// daemon costs nothing, while every jar change costs a pack rebuild and an update
+// run on each machine that plays.
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.91'
+}
+
+version = mod_version
+group = mod_group_id
+base.archivesName = mod_id
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories { mavenLocal() }
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client { client() }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        "${mod_id}" { sourceSet(sourceSets.main) }
+    }
+}
+
+// Expands the ${...} placeholders in src/main/templates into the built jar.
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+// The built jar is committed to client/mods/ and is therefore a tracked file.
+// Gradle's defaults stamp wall-clock mtimes into the zip entries, so rebuilding
+// unchanged sources produced different bytes every time — which left the mini's
+// checkout dirty on a tracked binary and made the next git pull refuse. Building
+// reproducibly means a redundant rebuild is a no-op rather than a divergence.
+tasks.named('jar', Jar).configure {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.graham.minecraft.wishdaemon</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>@REPO@/scripts/wish-daemon.py</string>
+    </array>
+    <key>KeepAlive</key>
+    <true/>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <!-- launchd agents get a bare PATH; claude lives in ~/.local/bin -->
+        <key>PATH</key>
+        <string>/Users/user/.local/bin:/usr/local/bin:/usr/bin:/bin</string>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>@REPO@/server/logs/wish-daemon.log</string>
+    <key>StandardErrorPath</key>
+    <string>@REPO@/server/logs/wish-daemon.log</string>
+</dict>
+</plist>

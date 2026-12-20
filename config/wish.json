@@ -1,0 +1,8 @@
+{
+  "model": "haiku",
+  "messages_per_hour": 30,
+  "max_message_chars": 300,
+  "claude_timeout_seconds": 55,
+  "max_chunks": 4,
+  "chunk_chars": 250
+}
